@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自我探索手札：周哈里窗特質與自我介紹</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入具備文學印刷感與清晰可讀性的繁體中文字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --paper-bg: #FAF9F6;
+            --ink-black: #18181B;
+            --ink-muted: #52525B;
+            --ink-light: #E4E4E7;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--ink-black);
+            /* 極細微的素描紙方格紋理 */
+            background-image: 
+                linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .font-serif-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 手繪感不規則線條邊框 */
+        .sketch-box {
+            background-color: #FFFFFF;
+            border: 2px solid var(--ink-black);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 4px 4px 0px var(--ink-black);
+        }
+
+        .sketch-box-subtle {
+            background-color: #FFFFFF;
+            border: 1.5px solid var(--ink-black);
+            border-radius: 12px 240px 14px 220px / 220px 14px 240px 12px;
+            box-shadow: 2.5px 2.5px 0px var(--ink-black);
+        }
+
+        /* 手繪斜線陰影底紋 (Hatching pattern) */
+        .sketch-hatch {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 4px,
+                rgba(24, 24, 27, 0.06) 4px,
+                rgba(24, 24, 27, 0.06) 6px
+            );
+        }
+
+        /* 特質卡片交互樣式 */
+        .trait-item {
+            border: 1.5px solid #27272A;
+            border-radius: 10px 18px 12px 16px / 16px 12px 18px 10px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .trait-item:hover:not(.locked) {
+            transform: translate(-1.5px, -1.5px);
+            box-shadow: 3px 3px 0px #18181B;
+        }
+        .trait-item.selected {
+            background-color: #18181B;
+            color: #FAF9F6;
+            box-shadow: 3px 3px 0px #71717A;
+        }
+        .trait-item.locked {
+            opacity: 0.42;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+
+        /* 自訂極簡黑白捲軸 */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F4F5;
+            border-left: 1px solid #D4D4D8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #18181B;
+        }
+
+        /* 鋼筆墨水載入動畫 */
+        @keyframes ink-pulse {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        .ink-dot-1 { animation: ink-pulse 1.2s infinite ease-in-out; }
+        .ink-dot-2 { animation: ink-pulse 1.2s infinite ease-in-out 0.2s; }
+        .ink-dot-3 { animation: ink-pulse 1.2s infinite ease-in-out 0.4s; }
+    </style>
+</head>
+<body class="min-h-screen pb-20 antialiased selection:bg-zinc-800 selection:text-white">
+
+    <!-- 頁首：黑白手繪鋼筆插畫與沉穩標題 -->
+    <header class="border-b-2 border-zinc-900 bg-white/90 backdrop-blur-sm mb-8">
+        <div class="max-w-4xl mx-auto px-5 py-7 sm:py-9 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left">
+                <div class="inline-block border border-zinc-900 px-3 py-0.5 text-xs font-bold tracking-widest uppercase mb-2.5 sketch-hatch">
+                    JOHARI WINDOW · 自我觀察筆記
+                </div>
+                <h1 class="font-serif-title text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-zinc-900 mb-2">
+                    周哈里窗：特質探索與自我介紹
+                </h1>
+                <p class="text-zinc-600 text-sm sm:text-base max-w-xl leading-relaxed">
+                    從 56 個性格詞彙中仔細閱讀並篩選出 <strong class="text-zinc-900 underline decoration-wavy decoration-zinc-400">3 至 5 個</strong> 最貼近你的特質，系統將協助你整理成通順自然的自我介紹。
+                </p>
+            </div>
+
+            <!-- 手繪鋼筆風 SVG 插畫：望遠鏡與幾何星象筆記 -->
+            <div class="shrink-0" aria-hidden="true">
+                <svg width="136" height="104" viewBox="0 0 136 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 背景素描圓圈與斜線 -->
+                    <circle cx="68" cy="52" r="44" stroke="#18181B" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <path d="M22 86 C45 84, 92 85, 116 86" stroke="#18181B" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- 筆記本與幾何圖形 -->
+                    <rect x="24" y="54" width="34" height="26" rx="2" fill="#FAF9F6" stroke="#18181B" stroke-width="1.8"/>
+                    <line x1="30" y1="61" x2="52" y2="61" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="30" y1="67" x2="48" y2="67" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="30" y1="73" x2="42" y2="73" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- 望遠鏡手繪線條 -->
+                    <g transform="rotate(-24 78 46)">
+                        <rect x="52" y="40" width="22" height="10" rx="1" fill="#FFFFFF" stroke="#18181B" stroke-width="1.8"/>
+                        <rect x="74" y="38" width="24" height="14" rx="1" fill="#FAF9F6" stroke="#18181B" stroke-width="1.8"/>
+                        <rect x="98" y="36" width="12" height="18" rx="1" fill="#18181B"/>
+                        <!-- 手繪反光線 -->
+                        <line x1="78" y1="42" x2="92" y2="42" stroke="#18181B" stroke-width="1.2"/>
+                    </g>
+                    <!-- 望遠鏡腳架 -->
+                    <line x1="76" y1="53" x2="66" y2="85" stroke="#18181B" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="76" y1="53" x2="88" y2="85" stroke="#18181B" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="76" y1="53" x2="77" y2="85" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- 手繪星星與十字閃光 -->
+                    <path d="M108 16 L110 21 L115 23 L110 25 L108 30 L106 25 L101 23 L106 21 Z" stroke="#18181B" stroke-width="1.4" fill="#FFFFFF"/>
+                    <circle cx="34" cy="26" r="2.5" stroke="#18181B" stroke-width="1.4"/>
+                    <path d="M44 16 L44 22 M41 19 L47 19" stroke="#18181B" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-5 space-y-8">
+
+        <!-- 區塊一：基本資料（簡潔填寫） -->
+        <section class="sketch-box p-6 sm:p-7">
+            <div class="flex items-center justify-between border-b border-zinc-200 pb-3.5 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full border-2 border-zinc-900 flex items-center justify-center font-serif-title font-bold text-sm bg-zinc-900 text-white">1</span>
+                    <h2 class="font-serif-title text-lg sm:text-xl font-bold text-zinc-900">基本線索（自由選填）</h2>
+                </div>
+                <span class="text-xs text-zinc-500">可留白，系統會自動調整開頭</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="kidName" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">姓名或綽號</label>
+                    <input type="text" id="kidName" placeholder="例如：陳子軒、阿哲" 
+                        class="w-full px-3.5 py-2.5 bg-zinc-50 border-b-2 border-zinc-900 focus:bg-white focus:outline-none text-sm sm:text-base transition">
+                </div>
+                <div>
+                    <label for="kidGrade" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">年級 / 班別</label>
+                    <input type="text" id="kidGrade" placeholder="例如：四年級、資優班" 
+                        class="w-full px-3.5 py-2.5 bg-zinc-50 border-b-2 border-zinc-900 focus:bg-white focus:outline-none text-sm sm:text-base transition">
+                </div>
+                <div>
+                    <label for="kidHobby" class="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">興趣或專長研究</label>
+                    <input type="text" id="kidHobby" placeholder="例如：閱讀推理小說、圍棋、程式" 
+                        class="w-full px-3.5 py-2.5 bg-zinc-50 border-b-2 border-zinc-900 focus:bg-white focus:outline-none text-sm sm:text-base transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊二：周哈里窗 56 個特質篩選（最少 3 個，最多 5 個，釋義直接並排顯示） -->
+        <section class="sketch-box p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full border-2 border-zinc-900 flex items-center justify-center font-serif-title font-bold text-sm bg-zinc-900 text-white shrink-0">2</span>
+                    <div>
+                        <h2 class="font-serif-title text-lg sm:text-xl font-bold text-zinc-900">周哈里窗 56 個特質詞庫</h2>
+                        <p class="text-xs sm:text-sm text-zinc-600 mt-0.5">請仔細閱讀右側說明，精選出 <strong class="text-zinc-900">最少 3 個、最多 5 個</strong> 最符合你的特質</p>
+                    </div>
+                </div>
+
+                <!-- 狀態計數徽章 -->
+                <div id="selectionStatusBadge" class="self-start sm:self-center px-3.5 py-1.5 border-2 border-zinc-900 bg-zinc-100 text-xs sm:text-sm font-bold shrink-0">
+                    已選 <span id="selectedCount" class="text-base underline">0</span> / 5 個（至少需選 3 個）
+                </div>
+            </div>
+
+            <!-- 已選擇的特質清單列 -->
+            <div class="p-4 mb-6 border border-dashed border-zinc-800 bg-zinc-50/80 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-zinc-600 tracking-wide">目前選取的特質清單：</span>
+                    <button id="clearAllBtn" type="button" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 underline hidden cursor-pointer">
+                        全部重選
+                    </button>
+                </div>
+                <div id="selectedContainer" class="flex flex-wrap gap-2 min-h-[32px] items-center">
+                    <span class="text-xs sm:text-sm text-zinc-400">尚未選取任何特質，請從下方列表中點選 3 至 5 項...</span>
+                </div>
+            </div>
+
+            <!-- 四大維度手繪插畫與篩選按鈕列 -->
+            <div class="flex flex-col md:flex-row gap-3 mb-5">
+                <!-- 關鍵字搜尋 -->
+                <div class="relative md:w-64 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" placeholder="搜尋詞彙或描述..." 
+                        class="w-full pl-9 pr-3 py-2 border-1.5 border border-zinc-800 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900">
+                </div>
+
+                <!-- 分類篩選按鈕（附帶迷你黑白手繪 SVG） -->
+                <div id="categoryFilters" class="flex flex-wrap gap-2">
+                    <button data-cat="all" class="cat-btn active px-3 py-1.5 border border-zinc-900 rounded-md text-xs sm:text-sm font-bold bg-zinc-900 text-white transition cursor-pointer flex items-center gap-1.5">
+                        <span>全部 (56)</span>
+                    </button>
+                    <button data-cat="warm" class="cat-btn px-3 py-1.5 border border-zinc-800 rounded-md text-xs sm:text-sm font-bold bg-white text-zinc-800 hover:bg-zinc-100 transition cursor-pointer flex items-center gap-1.5">
+                        <!-- 迷你手繪心形/雙手 -->
+                        <svg class="w-3.5 h-3.5 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21C12 21 4 14.5 4 8.5C4 5.5 6.5 3.5 9 3.5C10.8 3.5 12 4.8 12 4.8C12 4.8 13.2 3.5 15 3.5C17.5 3.5 20 5.5 20 8.5C20 14.5 12 21 12 21Z"/></svg>
+                        <span>人際與溫暖</span>
+                    </button>
+                    <button data-cat="brave" class="cat-btn px-3 py-1.5 border border-zinc-800 rounded-md text-xs sm:text-sm font-bold bg-white text-zinc-800 hover:bg-zinc-100 transition cursor-pointer flex items-center gap-1.5">
+                        <!-- 迷你手繪指南針 -->
+                        <svg class="w-3.5 h-3.5 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+                        <span>行動與勇氣</span>
+                    </button>
+                    <button data-cat="smart" class="cat-btn px-3 py-1.5 border border-zinc-800 rounded-md text-xs sm:text-sm font-bold bg-white text-zinc-800 hover:bg-zinc-100 transition cursor-pointer flex items-center gap-1.5">
+                        <!-- 迷你手繪燈泡/幾何 -->
+                        <svg class="w-3.5 h-3.5 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                        <span>思考與邏輯</span>
+                    </button>
+                    <button data-cat="calm" class="cat-btn px-3 py-1.5 border border-zinc-800 rounded-md text-xs sm:text-sm font-bold bg-white text-zinc-800 hover:bg-zinc-100 transition cursor-pointer flex items-center gap-1.5">
+                        <!-- 迷你手繪天平 -->
+                        <svg class="w-3.5 h-3.5 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7L2 14h6L5 7zM19 7l-3 7h6l-3-7z"/></svg>
+                        <span>沉穩與自律</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 56 個特質卡片列表（每張卡片左側為詞彙與手繪小圖示，右側直接呈現白話釋義） -->
+            <div id="traitsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1.5 p-1">
+                <!-- 由 JavaScript 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- 區塊三：發表風格選擇與生成區 -->
+        <section class="sketch-box p-6 sm:p-7">
+            <div class="flex items-center justify-between border-b border-zinc-200 pb-3.5 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full border-2 border-zinc-900 flex items-center justify-center font-serif-title font-bold text-sm bg-zinc-900 text-white">3</span>
+                    <div>
+                        <h2 class="font-serif-title text-lg sm:text-xl font-bold text-zinc-900">選擇表達風格並整理成文</h2>
+                        <p class="text-xs sm:text-sm text-zinc-600 mt-0.5">挑選適合今天場合的語氣，將所選特質串連成通順的自我介紹</p>
+                    </div>
+                </div>
+                <!-- 手繪羽毛筆 SVG 插畫 -->
+                <svg class="hidden sm:block w-11 h-11 text-zinc-900" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M38 8C28 10 18 20 14 34L10 42" stroke-linecap="round"/>
+                    <path d="M38 8C40 16 34 26 22 30L14 34" stroke-linecap="round"/>
+                    <path d="M26 18L22 22M31 13L27 17" stroke-linecap="round"/>
+                    <path d="M8 42H26" stroke-linecap="round" stroke-dasharray="2 3"/>
+                </svg>
+            </div>
+
+            <!-- 三種適合中高年級的語氣單選卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <label class="cursor-pointer">
+                    <input type="radio" name="toneStyle" value="sincere" class="peer sr-only" checked>
+                    <div class="p-3.5 border-2 border-zinc-300 rounded-lg peer-checked:border-zinc-900 peer-checked:bg-zinc-900 peer-checked:text-white hover:border-zinc-600 transition">
+                        <div class="font-serif-title font-bold text-base">自然真誠版</div>
+                        <div class="text-xs opacity-80 mt-1">平實不誇張，像跟新同學聊天一樣自然</div>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="toneStyle" value="confident" class="peer sr-only">
+                    <div class="p-3.5 border-2 border-zinc-300 rounded-lg peer-checked:border-zinc-900 peer-checked:bg-zinc-900 peer-checked:text-white hover:border-zinc-600 transition">
+                        <div class="font-serif-title font-bold text-base">自信發表版</div>
+                        <div class="text-xs opacity-80 mt-1">條理清晰、有精神，適合上台或專題報告</div>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="toneStyle" value="witty" class="peer sr-only">
+                    <div class="p-3.5 border-2 border-zinc-300 rounded-lg peer-checked:border-zinc-900 peer-checked:bg-zinc-900 peer-checked:text-white hover:border-zinc-600 transition">
+                        <div class="font-serif-title font-bold text-base">機智幽默版</div>
+                        <div class="text-xs opacity-80 mt-1">帶點小巧思與觀察力，讓人印象深刻</div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- 生成按鈕（未滿 3 個時會保持停用狀態） -->
+            <div class="flex flex-col items-center">
+                <button id="generateBtn" type="button" disabled
+                    class="w-full sm:w-auto px-7 py-3.5 border-2 border-zinc-900 bg-zinc-200 text-zinc-500 font-serif-title font-bold text-base sm:text-lg rounded-lg transition flex items-center justify-center gap-2.5 cursor-not-allowed">
+                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                    <span id="generateBtnText">請先選擇至少 3 個特質（目前 0 / 3）</span>
+                </button>
+            </div>
+
+            <!-- 內嵌提示訊息框 -->
+            <div id="messageBox" class="hidden mt-4 p-3 border-2 border-zinc-900 bg-zinc-100 text-zinc-900 text-center font-bold text-sm rounded-md"></div>
+
+            <!-- AI 生成結果展示區 -->
+            <div id="resultSection" class="hidden mt-8 pt-6 border-t-2 border-zinc-900">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif-title font-bold text-lg text-zinc-900 flex items-center gap-2">
+                        <span>自我介紹草稿</span>
+                    </h3>
+                    <span id="currentToneBadge" class="px-2.5 py-0.5 border border-zinc-900 text-zinc-900 text-xs font-bold sketch-hatch">自然真誠版</span>
+                </div>
+
+                <!-- 載入中狀態 -->
+                <div id="loadingIndicator" class="hidden py-10 text-center border border-dashed border-zinc-400 bg-zinc-50 rounded-lg">
+                    <div class="flex justify-center gap-2 mb-3">
+                        <div class="w-2.5 h-2.5 bg-zinc-900 rounded-full ink-dot-1"></div>
+                        <div class="w-2.5 h-2.5 bg-zinc-900 rounded-full ink-dot-2"></div>
+                        <div class="w-2.5 h-2.5 bg-zinc-900 rounded-full ink-dot-3"></div>
+                    </div>
+                    <p class="text-zinc-700 text-sm font-medium">正在整理你挑選的特質，組織通順的段落...</p>
+                </div>
+
+                <!-- 生成結果紙張卡片 -->
+                <div id="resultCard" class="sketch-box-subtle p-5 sm:p-6 bg-[#FAF9F6] relative">
+                    <p id="introOutput" class="text-base sm:text-lg leading-loose text-zinc-900 font-normal whitespace-pre-line tracking-wide"></p>
+                    
+                    <!-- 操作按鈕列 -->
+                    <div class="flex flex-wrap items-center gap-2.5 mt-6 pt-4 border-t border-zinc-300">
+                        <button id="speakBtn" type="button" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-zinc-900 bg-white hover:bg-zinc-900 hover:text-white text-zinc-900 font-bold text-xs sm:text-sm rounded transition cursor-pointer">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span id="speakBtnText">語音試聽</span>
+                        </button>
+                        
+                        <button id="copyBtn" type="button" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-zinc-900 bg-white hover:bg-zinc-900 hover:text-white text-zinc-900 font-bold text-xs sm:text-sm rounded transition cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span id="copyBtnText">複製文字</span>
+                        </button>
+
+                        <button id="regenerateBtn" type="button" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-zinc-900 bg-zinc-900 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm rounded transition ml-auto cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>換一種寫法</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 隱藏的 textarea 用於相容性複製 -->
+    <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+        // ==========================================
+        // 1. 周哈里窗 (Johari Window) 完整 56 個形容詞資料庫
+        // 針對國小三到六年級資優生調整為精準、知性、易懂的白話釋義
+        // ==========================================
+        const JOHARI_TRAITS = [
+            { id: 1, word: "能幹", cat: "brave", desc: "能把被交付的任務處理得又快又好，具備解決問題的能力。" },
+            { id: 2, word: "有適應力", cat: "brave", desc: "面對新環境、新規則或突發改變時，能快速調整並融入。" },
+            { id: 3, word: "大膽", cat: "brave", desc: "敢於嘗試沒做過的事物或提出獨特想法，不害怕犯錯。" },
+            { id: 4, word: "勇敢", cat: "brave", desc: "遇到困難或感到緊張時，依然願意鼓起勇氣去面對挑戰。" },
+            { id: 5, word: "冷靜", cat: "calm", desc: "遇到突發狀況不會慌亂，能先深呼吸、靜下心思考對策。" },
+            { id: 6, word: "有愛心", cat: "warm", desc: "愛護動物與自然，也願意主動關心身邊需要幫助的人。" },
+            { id: 7, word: "開朗", cat: "warm", desc: "經常保持愉快的笑容，能把輕鬆正向的氣氛帶給周圍的人。" },
+            { id: 8, word: "聰明", cat: "smart", desc: "理解新概念的速度快，喜歡動腦思考各種知識。" },
+            { id: 9, word: "有自信", cat: "brave", desc: "相信自己的能力與判斷，在發表或做事時不輕易退縮。" },
+            { id: 10, word: "可靠", cat: "calm", desc: "答應別人的事情一定會盡力完成，是同學眼中值得信任的夥伴。" },
+            { id: 11, word: "有尊嚴", cat: "calm", desc: "懂得尊重自己也尊重他人，遇到不合理的事能不卑不亢地表達。" },
+            { id: 12, word: "有活力", cat: "brave", desc: "精神飽滿、對感興趣的事充滿熱情與行動力。" },
+            { id: 13, word: "外向", cat: "warm", desc: "喜歡與人交流互動，在團體中容易主動認識新朋友。" },
+            { id: 14, word: "友善", cat: "warm", desc: "對待每個人都親切有禮貌，讓人覺得很好相處。" },
+            { id: 15, word: "樂於助人", cat: "warm", desc: "發現同學在課業或生活上遇到困難時，願意主動伸出援手。" },
+            { id: 16, word: "理想主義", cat: "smart", desc: "對世界抱持美好的願景，希望透過努力讓事情變得更公平、更完善。" },
+            { id: 17, word: "獨立", cat: "brave", desc: "自己的事情能自己規劃完成，不需要大人時時刻刻提醒。" },
+            { id: 18, word: "機智", cat: "smart", desc: "反應靈敏，在面對難題或尷尬場面時，常能想出巧妙的點子。" },
+            { id: 19, word: "善良", cat: "warm", desc: "內心真誠良善，不願意看到別人受委屈或被欺負。" },
+            { id: 20, word: "有知識", cat: "smart", desc: "喜歡閱讀或探索特定領域，累積了許多豐富的課外學問。" },
+            { id: 21, word: "合乎邏輯", cat: "smart", desc: "思考與說話很有條理，喜歡找出事情前因後果的推理過程。" },
+            { id: 22, word: "有愛", cat: "warm", desc: "懂得珍惜家人與朋友之間的情感，願意付出時間陪伴。" },
+            { id: 23, word: "成熟", cat: "calm", desc: "思考事情比同年齡的人更周全，能體諒他人的立場與難處。" },
+            { id: 24, word: "謙虛", cat: "calm", desc: "即使表現優秀也不會驕傲自滿，願意傾聽並向別人的優點學習。" },
+            { id: 25, word: "觀察力敏銳", cat: "smart", desc: "能注意到環境中或他人表情裡別人沒發現的細微變化。" },
+            { id: 26, word: "有條理", cat: "calm", desc: "做事有順序、有計畫，筆記或物品也能整理得井然有序。" },
+            { id: 27, word: "有耐心", cat: "calm", desc: "面對複雜的任務或教導同學時，願意一步一步慢慢來不急躁。" },
+            { id: 28, word: "有力量", cat: "brave", desc: "內心堅定有毅力，遇到挫折後能夠重新站起來繼續前進。" },
+            { id: 29, word: "自豪", cat: "brave", desc: "對自己付出的努力與獨特之處感到肯定與光榮。" },
+            { id: 30, word: "安靜", cat: "calm", desc: "享受獨處閱讀、畫畫或安靜傾聽別人說話的時光。" },
+            { id: 31, word: "善於反思", cat: "smart", desc: "完成一件事後會回頭思考：哪裡做得不錯？下次如何改進？" },
+            { id: 32, word: "放鬆", cat: "calm", desc: "懂得調節壓力，讓自己保持平和愉快的步調，不過度緊繃。" },
+            { id: 33, word: "虔誠", cat: "calm", desc: "對大自然、生命或心中的信念抱持敬重與感恩的態度。" },
+            { id: 34, word: "有責任感", cat: "calm", desc: "對自己該負責的工作（如分組任務、班級事務）絕不推卸。" },
+            { id: 35, word: "敏銳", cat: "smart", desc: "感官與直覺都很靈敏，能快速察覺周圍環境的氣氛變化。" },
+            { id: 36, word: "有自我意識", cat: "smart", desc: "清楚了解自己的優缺點、情緒狀態以及真正喜歡的事物。" },
+            { id: 37, word: "敏感", cat: "warm", desc: "心思細膩，容易察覺到別人細微的情緒波動。" },
+            { id: 38, word: "感性", cat: "warm", desc: "情感豐富，看書、聽音樂或觀察生活時容易產生深刻的體會。" },
+            { id: 39, word: "害羞", cat: "calm", desc: "剛認識新朋友時比較內斂慢熱，熟悉之後就會展現真實的自己。" },
+            { id: 40, word: "呆萌風趣", cat: "warm", desc: "偶爾會有些意想不到的可愛舉動，讓身邊的人會心一笑。" },
+            { id: 41, word: "聰明伶俐", cat: "smart", desc: "腦筋靈活、舉一反三，學習新技能或規則時特別快上手。" },
+            { id: 42, word: "有同情心", cat: "warm", desc: "看到別人受傷或遇到挫折時，會感到不捨並想要安慰對方。" },
+            { id: 43, word: "有同理心", cat: "warm", desc: "能夠站在別人的角度換位思考，理解對方為什麼會有那樣的感受。" },
+            { id: 44, word: "有主見", cat: "brave", desc: "對事情有獨立的判斷與想法，不會因為別人都這麼說就盲從。" },
+            { id: 45, word: "值得信賴", cat: "calm", desc: "言行一致、能替朋友保守秘密，讓人感到非常安心。" },
+            { id: 46, word: "溫暖", cat: "warm", desc: "與你相處讓人覺得舒服自在，總能適時給予別人鼓勵。" },
+            { id: 47, word: "睿智", cat: "smart", desc: "看事情有深度，常常能提出有見解的看法幫大家釐清問題。" },
+            { id: 48, word: "風趣", cat: "warm", desc: "說話幽默有創意，很懂得用有趣的方式分享故事。" },
+            { id: 49, word: "坦率", cat: "brave", desc: "說話真誠不拐彎抹角，願意直接表達內心的想法。" },
+            { id: 50, word: "熱情", cat: "warm", desc: "對喜歡的事物全心投入，對待朋友也非常真摯主動。" },
+            { id: 51, word: "有創造力", cat: "smart", desc: "想像力豐富，喜歡嘗試新組合，做出與眾不同的作品或點子。" },
+            { id: 52, word: "樂觀", cat: "warm", desc: "遇到不順利的情況時，依然能看見正向的可能性與希望。" },
+            { id: 53, word: "有禮貌", cat: "calm", desc: "懂得進退應對，常把感謝與尊重放在心上。" },
+            { id: 54, word: "專注", cat: "smart", desc: "投入在有興趣的事物時能全神貫注，不容易被外界干擾。" },
+            { id: 55, word: "合作", cat: "warm", desc: "在團隊討論或分組活動中，懂得傾聽並與夥伴分工協作。" },
+            { id: 56, word: "慷慨", cat: "warm", desc: "大方不吝嗇，願意把好點子、資源或物品與朋友分享。" }
+        ];
+
+        // ==========================================
+        // 2. 狀態與限制常數（最少 3 個，最多 5 個）
+        // ==========================================
+        const MIN_TRAITS = 3;
+        const MAX_TRAITS = 5;
+        let selectedTraits = [];
+        let currentCategory = 'all';
+        let searchQuery = '';
+
+        // DOM 元素參照
+        const traitsGrid = document.getElementById('traitsGrid');
+        const selectedContainer = document.getElementById('selectedContainer');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const selectionStatusBadge = document.getElementById('selectionStatusBadge');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const searchInput = document.getElementById('searchInput');
+        const categoryBtns = document.querySelectorAll('.cat-btn');
+        const generateBtn = document.getElementById('generateBtn');
+        const generateBtnText = document.getElementById('generateBtnText');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const messageBox = document.getElementById('messageBox');
+        const resultSection = document.getElementById('resultSection');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultCard = document.getElementById('resultCard');
+        const introOutput = document.getElementById('introOutput');
+        const currentToneBadge = document.getElementById('currentToneBadge');
+        const speakBtn = document.getElementById('speakBtn');
+        const speakBtnText = document.getElementById('speakBtnText');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyBtnText = document.getElementById('copyBtnText');
+
+        // ==========================================
+        // 3. 初始化與手繪卡片渲染
+        // ==========================================
+        function init() {
+            lucide.createIcons();
+            renderTraitsGrid();
+            updateSelectionStateUI();
+            setupEventListeners();
+        }
+
+        // 取得分類對應的黑白線條手繪小圖示 (SVG)
+        function getCategoryMiniSVG(cat) {
+            switch (cat) {
+                case 'warm':
+                    return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C12 20.5 4.5 14.5 4.5 8.8C4.5 6 6.7 4 9.2 4C10.8 4 12 5.2 12 5.2C12 5.2 13.2 4 14.8 4C17.3 4 19.5 6 19.5 8.8C19.5 14.5 12 20.5 12 20.5Z" stroke-linejoin="round"/></svg>`;
+                case 'brave':
+                    return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" stroke-linejoin="round"/></svg>`;
+                case 'smart':
+                    return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.8V16.5h7.6v-1.7A6.5 6.5 0 0 0 12 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                case 'calm':
+                    return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="4" x2="12" y2="20" stroke-linecap="round"/><line x1="5" y1="8" x2="19" y2="8" stroke-linecap="round"/><path d="M5 8L2.5 14h5L5 8zM19 8l-2.5 6h5L19 8z" stroke-linejoin="round"/></svg>`;
+                default:
+                    return '';
+            }
+        }
+
+        // 渲染 56 個特質卡片（詞彙與白話定義直接並列呈現）
+        function renderTraitsGrid() {
+            const filtered = JOHARI_TRAITS.filter(trait => {
+                const matchCat = currentCategory === 'all' || trait.cat === currentCategory;
+                const matchSearch = trait.word.includes(searchQuery) || trait.desc.includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                traitsGrid.innerHTML = `
+                    <div class="col-span-full py-10 text-center border border-dashed border-zinc-400 rounded-lg text-zinc-500">
+                        <p class="font-serif-title font-bold text-base mb-1">找不到符合「${searchQuery}」的特質</p>
+                        <p class="text-xs">請嘗試其他關鍵字，或切換回「全部 (56)」瀏覽。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isMaxReached = selectedTraits.length >= MAX_TRAITS;
+
+            traitsGrid.innerHTML = filtered.map(trait => {
+                const isSelected = selectedTraits.some(t => t.id === trait.id);
+                const isLocked = !isSelected && isMaxReached;
+
+                return `
+                    <button type="button" 
+                        data-id="${trait.id}"
+                        ${isLocked ? 'aria-disabled="true"' : ''}
+                        class="trait-item text-left p-3.5 flex items-start gap-3 select-none bg-white
+                        ${isSelected ? 'selected' : ''} 
+                        ${isLocked ? 'locked' : 'cursor-pointer'}">
+                        
+                        <!-- 左側：手繪小圖示與特質詞彙 -->
+                        <div class="w-28 sm:w-32 shrink-0 flex items-center gap-2 pt-0.5 border-r pr-2.5 ${isSelected ? 'border-zinc-700' : 'border-zinc-200'}">
+                            ${getCategoryMiniSVG(trait.cat)}
+                            <span class="font-serif-title font-bold text-sm sm:text-base tracking-tight leading-snug">
+                                ${trait.word}
+                            </span>
+                        </div>
+
+                        <!-- 右側：直接呈現白話文釋義 -->
+                        <div class="flex-1 text-xs sm:text-[13px] leading-relaxed ${isSelected ? 'text-zinc-200' : 'text-zinc-600'}">
+                            ${trait.desc}
+                        </div>
+
+                        <!-- 右上角勾選標記 -->
+                        <div class="shrink-0 w-5 h-5 rounded border flex items-center justify-center text-xs font-bold mt-0.5
+                            ${isSelected ? 'border-white bg-white text-zinc-900' : 'border-zinc-400 text-transparent'}">
+                            ✓
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 更新已選特質清單與 3～5 個限制的 UI 狀態
+        function updateSelectionStateUI() {
+            const count = selectedTraits.length;
+            selectedCountEl.textContent = count;
+
+            // 更新頂部計數徽章提示文字
+            if (count < MIN_TRAITS) {
+                const remain = MIN_TRAITS - count;
+                selectionStatusBadge.innerHTML = `已選 <span class="text-base underline">${count}</span> / 5 個（還需選 ${remain} 個）`;
+                selectionStatusBadge.className = "self-start sm:self-center px-3.5 py-1.5 border-2 border-zinc-900 bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-bold shrink-0";
+            } else if (count < MAX_TRAITS) {
+                selectionStatusBadge.innerHTML = `已選 <span class="text-base underline">${count}</span> / 5 個（已達標準，可再選 ${MAX_TRAITS - count} 個）`;
+                selectionStatusBadge.className = "self-start sm:self-center px-3.5 py-1.5 border-2 border-zinc-900 bg-white text-zinc-900 text-xs sm:text-sm font-bold shrink-0 shadow-[2px_2px_0px_#18181B]";
+            } else {
+                selectionStatusBadge.innerHTML = `已選 <span class="text-base underline">5</span> / 5 個（已達上限）`;
+                selectionStatusBadge.className = "self-start sm:self-center px-3.5 py-1.5 border-2 border-zinc-900 bg-zinc-900 text-white text-xs sm:text-sm font-bold shrink-0";
+            }
+
+            // 更新已選特質標籤列
+            if (count === 0) {
+                clearAllBtn.classList.add('hidden');
+                selectedContainer.innerHTML = `<span class="text-xs sm:text-sm text-zinc-400">尚未選取任何特質，請從下方列表中點選 3 至 5 項...</span>`;
+            } else {
+                clearAllBtn.classList.remove('hidden');
+                selectedContainer.innerHTML = selectedTraits.map((trait, index) => `
+                    <span class="inline-flex items-center gap-2 px-3 py-1 border-1.5 border border-zinc-900 bg-zinc-900 text-white text-xs sm:text-sm font-medium rounded">
+                        <span class="text-zinc-400 font-mono text-xs">${index + 1}.</span>
+                        <span class="font-bold">${trait.word}</span>
+                        <button type="button" data-remove-id="${trait.id}" class="hover:text-zinc-300 ml-0.5 text-xs cursor-pointer" title="取消選取">✕</button>
+                    </span>
+                `).join('');
+            }
+
+            // 控制「生成自我介紹」按鈕是否啟用（必須 >= 3 個）
+            if (count >= MIN_TRAITS && count <= MAX_TRAITS) {
+                generateBtn.disabled = false;
+                generateBtn.className = "w-full sm:w-auto px-7 py-3.5 border-2 border-zinc-900 bg-zinc-900 hover:bg-zinc-800 text-white font-serif-title font-bold text-base sm:text-lg rounded-lg shadow-[4px_4px_0px_#71717A] active:translate-y-0.5 transition flex items-center justify-center gap-2.5 cursor-pointer";
+                generateBtnText.textContent = `整理成自我介紹（已選 ${count} 個特質）`;
+            } else {
+                generateBtn.disabled = true;
+                generateBtn.className = "w-full sm:w-auto px-7 py-3.5 border-2 border-zinc-400 bg-zinc-100 text-zinc-400 font-serif-title font-bold text-base sm:text-lg rounded-lg transition flex items-center justify-center gap-2.5 cursor-not-allowed";
+                generateBtnText.textContent = `請先選擇至少 ${MIN_TRAITS} 個特質（目前 ${count} / ${MIN_TRAITS}）`;
+            }
+        }
+
+        // 切換選取/取消特質
+        function toggleTrait(id) {
+            hideMessage();
+            const existsIndex = selectedTraits.findIndex(t => t.id === id);
+
+            if (existsIndex > -1) {
+                // 取消選取
+                selectedTraits.splice(existsIndex, 1);
+            } else {
+                // 新增選取（檢查是否已滿 5 個）
+                if (selectedTraits.length >= MAX_TRAITS) {
+                    showMessage(`最多只能挑選 ${MAX_TRAITS} 個最代表你的特質喔！若想更換，請先點擊取消其中一個已選特質。`);
+                    return;
+                }
+                const trait = JOHARI_TRAITS.find(t => t.id === id);
+                if (trait) {
+                    selectedTraits.push(trait);
+                }
+            }
+
+            renderTraitsGrid();
+            updateSelectionStateUI();
+        }
+
+        function showMessage(msg) {
+            messageBox.textContent = msg;
+            messageBox.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. 事件監聽器設定
+        // ==========================================
+        function setupEventListeners() {
+            // 點擊網格中的特質卡片
+            traitsGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.trait-item');
+                if (btn) {
+                    const id = parseInt(btn.dataset.id, 10);
+                    toggleTrait(id);
+                }
+            });
+
+            // 點擊已選清單中的移除按鈕
+            selectedContainer.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('[data-remove-id]');
+                if (removeBtn) {
+                    const id = parseInt(removeBtn.dataset.removeId, 10);
+                    toggleTrait(id);
+                }
+            });
+
+            // 全部重選
+            clearAllBtn.addEventListener('click', () => {
+                selectedTraits = [];
+                renderTraitsGrid();
+                updateSelectionStateUI();
+                hideMessage();
+            });
+
+            // 搜尋框輸入
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                renderTraitsGrid();
+            });
+
+            // 分類篩選按鈕
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryBtns.forEach(b => {
+                        b.classList.remove('bg-zinc-900', 'text-white');
+                        b.classList.add('bg-white', 'text-zinc-800');
+                    });
+                    btn.classList.remove('bg-white', 'text-zinc-800');
+                    btn.classList.add('bg-zinc-900', 'text-white');
+                    
+                    currentCategory = btn.dataset.cat;
+                    renderTraitsGrid();
+                });
+            });
+
+            // 生成與重新生成按鈕
+            generateBtn.addEventListener('click', generateSelfIntro);
+            regenerateBtn.addEventListener('click', generateSelfIntro);
+
+            // 一鍵複製按鈕
+            copyBtn.addEventListener('click', () => {
+                const textToCopy = introOutput.textContent;
+                if (!textToCopy) return;
+
+                const helper = document.getElementById('clipboardHelper');
+                helper.value = textToCopy;
+                helper.select();
+                helper.setSelectionRange(0, 99999);
+                
+                try {
+                    document.execCommand('copy');
+                    const originalText = copyBtnText.textContent;
+                    copyBtnText.textContent = '已複製到剪貼簿 ✓';
+                    setTimeout(() => {
+                        copyBtnText.textContent = originalText;
+                    }, 2000);
+                } catch (err) {
+                    showMessage('複製失敗，請直接選取上方文字複製。');
+                }
+            });
+
+            // 語音朗讀按鈕
+            speakBtn.addEventListener('click', () => {
+                const text = introOutput.textContent;
+                if (!text) return;
+
+                if (!('speechSynthesis' in window)) {
+                    showMessage('目前使用的瀏覽器不支援語音朗讀功能。');
+                    return;
+                }
+
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                    speakBtnText.textContent = '語音試聽';
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-TW';
+                utterance.rate = 0.98;
+                utterance.pitch = 1.0;
+
+                utterance.onstart = () => {
+                    speakBtnText.textContent = '朗讀中（點擊停止）';
+                };
+                utterance.onend = () => {
+                    speakBtnText.textContent = '語音試聽';
+                };
+                utterance.onerror = () => {
+                    speakBtnText.textContent = '語音試聽';
+                };
+
+                window.speechSynthesis.speak(utterance);
+            });
+        }
+
+        // ==========================================
+        // 5. Gemini API 串接與指數退避重試機制
+        // ==========================================
+        async function callGeminiWithRetry(payload, maxRetries = 4) {
+            const apiKey = ""; // 執行環境會自動注入 API Key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const generatedText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (generatedText) {
+                        return generatedText.trim();
+                    } else {
+                        throw new Error("Empty response from model");
+                    }
+                } catch (error) {
+                    if (attempt === maxRetries) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 執行生成自我介紹
+        async function generateSelfIntro() {
+            hideMessage();
+
+            if (selectedTraits.length < MIN_TRAITS || selectedTraits.length > MAX_TRAITS) {
+                showMessage(`請挑選 ${MIN_TRAITS} 到 ${MAX_TRAITS} 個特質後再進行整理。`);
+                return;
+            }
+
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                speakBtnText.textContent = '語音試聽';
+            }
+
+            const kidName = document.getElementById('kidName').value.trim();
+            const kidGrade = document.getElementById('kidGrade').value.trim();
+            const kidHobby = document.getElementById('kidHobby').value.trim();
+            const selectedTone = document.querySelector('input[name="toneStyle"]:checked').value;
+
+            // 將特質詞彙與其定義一併整理給 AI，讓 AI 寫出更有深度的句子
+            const traitsDetailList = selectedTraits.map(t => `「${t.word}」（${t.desc}）`).join('、');
+
+            const toneMap = {
+                sincere: {
+                    label: "自然真誠版",
+                    instruction: "語氣平實、真誠、不浮誇，像是一位思考成熟的中高年級小學生在向新同學介紹自己，自然流露個人特質，避免過多驚嘆號。"
+                },
+                confident: {
+                    label: "自信發表版",
+                    instruction: "語氣沉穩、條理清晰、大方有精神，適合在資優班課堂發表、專題報告開場或班級幹部自我推薦時使用。"
+                },
+                witty: {
+                    label: "機智幽默版",
+                    instruction: "語氣帶有適度的機智、觀察力與巧妙的比喻，展現中高年級學生的思考趣味，讓人聽完會心一笑且印象深刻。"
+                }
+            };
+
+            currentToneBadge.textContent = toneMap[selectedTone].label;
+
+            // 顯示載入中狀態
+            resultSection.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+            resultCard.classList.add('hidden');
+            generateBtn.disabled = true;
+
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            const systemInstruction = `你是一位擅長引導國小三到六年級資優班學生進行自我覺察與口語表達的教師。
+你的任務是根據學生挑選的 3 到 5 個「周哈里窗 (Johari Window)」特質及其釋義，以及他們填寫的基本線索，撰寫一段「語意通順、邏輯連貫、有思考深度且符合台灣國小中高年級口吻（繁體中文）」的自我介紹。
+
+寫作原則：
+1. 字數控制在 110 到 160 字之間，結構完整（包含開場、特質與生活連結、結尾）。
+2. 嚴禁像點名一樣把形容詞直接堆疊在一起（例如不要寫「我是一個冷靜、合乎邏輯、觀察力敏銳的人」），請參考每個特質的釋義，將這些特質自然轉化為具體的思考習慣、做事方式或與人相處的態度。
+3. 若學生有填寫姓名、年級或興趣/專長，請自然地融合在段落中（例如把興趣與特質結合）；若未填寫，請用自然的問候語開頭，切勿自行編造假名字或假興趣。
+4. 語氣風格要求：${toneMap[selectedTone].instruction}
+5. 僅輸出自我介紹正文，不要加上標題、引號或任何額外說明文字。`;
+
+            let userPrompt = `請幫我將以下挑選的特質整理成一段自我介紹：\n我挑選的周哈里窗特質有：${traitsDetailList}。\n`;
+            if (kidName) userPrompt += `姓名/綽號：${kidName}\n`;
+            if (kidGrade) userPrompt += `年級/班別：${kidGrade}\n`;
+            if (kidHobby) userPrompt += `興趣或專長研究：${kidHobby}\n`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            try {
+                const introText = await callGeminiWithRetry(payload);
+                introOutput.textContent = introText;
+                loadingIndicator.classList.add('hidden');
+                resultCard.classList.remove('hidden');
+            } catch (error) {
+                loadingIndicator.classList.add('hidden');
+                resultSection.classList.add('hidden');
+                showMessage('連線暫時不穩定，請稍候再點擊一次生成按鈕重試。');
+            } finally {
+                updateSelectionStateUI();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
